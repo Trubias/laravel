@@ -29866,31 +29866,28 @@ function _arrayWithHoles(r) { if (Array.isArray(r)) return r; }
 
 
 
-var API_URL = "http://localhost/api/profiles";
-var ProfileCrud = function ProfileCrud() {
+var API_URL = "http://127.0.0.1:8000/api/profiles";
+var ProfileForm = function ProfileForm() {
   var _useState = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)([]),
     _useState2 = _slicedToArray(_useState, 2),
     profiles = _useState2[0],
     setProfiles = _useState2[1];
   var _useState3 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)({
       fname: "",
-      lname: ""
+      lname: "",
+      email: ""
     }),
     _useState4 = _slicedToArray(_useState3, 2),
     form = _useState4[0],
     setForm = _useState4[1];
-  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(null),
+  var _useState5 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(""),
     _useState6 = _slicedToArray(_useState5, 2),
-    editingId = _useState6[0],
-    setEditingId = _useState6[1];
-  var _useState7 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(""),
+    message = _useState6[0],
+    setMessage = _useState6[1];
+  var _useState7 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
     _useState8 = _slicedToArray(_useState7, 2),
-    message = _useState8[0],
-    setMessage = _useState8[1];
-  var _useState9 = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(false),
-    _useState0 = _slicedToArray(_useState9, 2),
-    loading = _useState0[0],
-    setLoading = _useState0[1];
+    loading = _useState8[0],
+    setLoading = _useState8[1];
 
   // Fetch profiles
   var fetchProfiles = /*#__PURE__*/function () {
@@ -29934,7 +29931,7 @@ var ProfileCrud = function ProfileCrud() {
     setForm(_objectSpread(_objectSpread({}, form), {}, _defineProperty({}, e.target.name, e.target.value)));
   };
 
-  // Handle submit (create or update)
+  // Handle submit (create)
   var handleSubmit = /*#__PURE__*/function () {
     var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(e) {
       var _t2;
@@ -29945,59 +29942,38 @@ var ProfileCrud = function ProfileCrud() {
             setLoading(true);
             setMessage("");
             _context2.p = 1;
-            if (!editingId) {
-              _context2.n = 3;
-              break;
-            }
             _context2.n = 2;
-            return axios__WEBPACK_IMPORTED_MODULE_1___default().put("".concat(API_URL, "/").concat(editingId), form);
-          case 2:
-            setMessage("✅ Profile updated!");
-            _context2.n = 5;
-            break;
-          case 3:
-            _context2.n = 4;
             return axios__WEBPACK_IMPORTED_MODULE_1___default().post(API_URL, form);
-          case 4:
+          case 2:
             setMessage("✅ Profile added!");
-          case 5:
             setForm({
               fname: "",
-              lname: ""
+              lname: "",
+              email: ""
             });
-            setEditingId(null);
             fetchProfiles();
-            _context2.n = 7;
+            _context2.n = 4;
             break;
-          case 6:
-            _context2.p = 6;
+          case 3:
+            _context2.p = 3;
             _t2 = _context2.v;
             setMessage("❌ Error saving profile");
-          case 7:
-            _context2.p = 7;
+          case 4:
+            _context2.p = 4;
             setLoading(false);
             setTimeout(function () {
               return setMessage("");
             }, 2000);
-            return _context2.f(7);
-          case 8:
+            return _context2.f(4);
+          case 5:
             return _context2.a(2);
         }
-      }, _callee2, null, [[1, 6, 7, 8]]);
+      }, _callee2, null, [[1, 3, 4, 5]]);
     }));
     return function handleSubmit(_x) {
       return _ref2.apply(this, arguments);
     };
   }();
-
-  // Edit profile
-  var handleEdit = function handleEdit(profile) {
-    setForm({
-      fname: profile.fname,
-      lname: profile.lname
-    });
-    setEditingId(profile.id);
-  };
 
   // Delete profile
   var handleDelete = /*#__PURE__*/function () {
@@ -30044,7 +30020,7 @@ var ProfileCrud = function ProfileCrud() {
   return /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("div", {
     className: "profile-crud-container",
     children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("h2", {
-      children: "Profiles Form"
+      children: "Profile Form"
     }), message && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
       className: "message",
       children: message
@@ -30065,26 +30041,21 @@ var ProfileCrud = function ProfileCrud() {
         onChange: handleChange,
         placeholder: "Last Name",
         required: true
+      }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("input", {
+        type: "email",
+        name: "email",
+        value: form.email,
+        onChange: handleChange,
+        placeholder: "Email",
+        required: true
       }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
         type: "submit",
         disabled: loading,
-        children: editingId ? "Update" : "Submit"
-      }), editingId && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
-        type: "button",
-        onClick: function onClick() {
-          setForm({
-            fname: "",
-            lname: ""
-          });
-          setEditingId(null);
-        },
-        children: "Cancel"
+        children: "Submit"
       })]
     }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("div", {
       className: "profiles-list",
-      children: loading ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
-        children: "Loading..."
-      }) : profiles.length === 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
+      children: profiles.length === 0 ? /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("p", {
         children: "No profiles found."
       }) : /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("table", {
         children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("thead", {
@@ -30094,7 +30065,9 @@ var ProfileCrud = function ProfileCrud() {
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("th", {
               children: "Last Name"
             }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("th", {
-              children: "Actions"
+              children: "Email"
+            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("th", {
+              children: "Delete"
             })]
           })
         }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("tbody", {
@@ -30104,19 +30077,25 @@ var ProfileCrud = function ProfileCrud() {
                 children: profile.fname
               }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("td", {
                 children: profile.lname
-              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsxs)("td", {
-                children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
-                  onClick: function onClick() {
-                    return handleEdit(profile);
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("td", {
+                children: profile.email
+              }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("td", {
+                children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
+                  style: {
+                    background: "#dc3545",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "4px",
+                    padding: "5px 12px",
+                    cursor: "pointer",
+                    fontWeight: "bold"
                   },
-                  children: "Edit"
-                }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
                   onClick: function onClick() {
                     return handleDelete(profile.id);
                   },
-                  className: "delete",
+                  disabled: loading,
                   children: "Delete"
-                })]
+                })
               })]
             }, profile.id);
           })

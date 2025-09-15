@@ -1,5 +1,4 @@
 const API_URL = "http://127.0.0.1:8000/api/profiles";
-let editingId = null;
 
 const fnameInput = document.getElementById("fname");
 const lnameInput = document.getElementById("lname");
@@ -8,7 +7,6 @@ const form = document.getElementById("profile-form");
 const tableBody = document.querySelector("#profiles-table tbody");
 const messageDiv = document.getElementById("message");
 const submitBtn = document.getElementById("submit-btn");
-
 
 function showMessage(msg, success = false) {
     messageDiv.textContent = msg;
@@ -22,14 +20,13 @@ function clearForm() {
     fnameInput.value = "";
     lnameInput.value = "";
     emailInput.value = "";
-    editingId = null;
     submitBtn.textContent = "Submit";
 }
 
 function renderProfiles(profiles) {
     tableBody.innerHTML = "";
     if (!profiles.length) {
-        tableBody.innerHTML = '<tr><td colspan="3">No profiles found.</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="4">No profiles found.</td></tr>';
         return;
     }
     profiles.forEach(profile => {
@@ -38,6 +35,19 @@ function renderProfiles(profiles) {
             <td>${profile.fname}</td>
             <td>${profile.lname}</td>
             <td>${profile.email}</td>
+            <td>
+                <button class="delete-btn" data-id="${profile.id}" style="
+                    background: #dc3545;
+                    color: #fff;
+                    border: none;
+                    border-radius: 4px;
+                    padding: 6px 16px;
+                    cursor: pointer;
+                    font-weight: bold;
+                    font-size: 15px;
+                    transition: background 0.2s;
+                ">Delete</button>
+            </td>
         `;
         tableBody.appendChild(tr);
     });
@@ -61,21 +71,12 @@ form.onsubmit = async (e) => {
     if (!fname || !lname || !email) return;
     submitBtn.disabled = true;
     try {
-        let res, data;
-        if (editingId) {
-            res = await fetch(`${API_URL}/${editingId}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({ fname, lname, email })
-            });
-        } else {
-            res = await fetch(API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({ fname, lname, email })
-            });
-        }
-        data = await res.json();
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ fname, lname, email })
+        });
+        const data = await res.json();
         if (!res.ok) {
             let msg = data.message || "Error saving profile";
             if (data.errors) {
@@ -84,9 +85,9 @@ form.onsubmit = async (e) => {
             showMessage('❌ ' + msg);
             return;
         }
-        showMessage("✅ Profile " + (editingId ? "updated!" : "added!"), true);
+        showMessage("✅ Profile added!", true);
         clearForm();
-        fetchProfiles();
+        await fetchProfiles();
     } catch (err) {
         showMessage("❌ Error saving profile: " + err.message);
     } finally {
@@ -94,26 +95,20 @@ form.onsubmit = async (e) => {
     }
 };
 
-window.editProfile = (id, fname, lname, email) => {
-    fnameInput.value = fname;
-    lnameInput.value = lname;
-    emailInput.value = email;
-    editingId = id;
-    submitBtn.textContent = "Update";
-};
-
-window.deleteProfile = async (id) => {
-    if (!confirm("Delete this profile?")) return;
-    try {
-        const res = await fetch(`${API_URL}/${id}`, { method: "DELETE", headers: { "Accept": "application/json" } });
-        if (!res.ok) throw new Error();
-        showMessage("✅ Profile deleted!", true);
-        fetchProfiles();
-    } catch {
-        showMessage("❌ Error deleting profile");
+tableBody.addEventListener("click", async function (e) {
+    if (e.target.classList.contains("delete-btn")) {
+        const id = e.target.getAttribute("data-id");
+        if (!confirm("Delete this profile?")) return;
+        try {
+            const res = await fetch(`${API_URL}/${id}`, { method: "DELETE", headers: { "Accept": "application/json" } });
+            if (!res.ok) throw new Error();
+            showMessage("✅ Profile deleted!", true);
+            await fetchProfiles();
+        } catch {
+            showMessage("❌ Error deleting profile");
+        }
     }
-};
+});
 
-
-
-document.addEventListener("DOMContentLoaded", fetchProfiles);
+// Initial fetch
+fetchProfiles();
