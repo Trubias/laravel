@@ -49,6 +49,7 @@
                         <th>First Name</th>
                         <th>Last Name</th>
                         <th>Email</th>
+                        <th>Edit</th>
                         <th>Delete</th>
                     </tr>
                 </thead>

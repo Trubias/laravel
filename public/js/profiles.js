@@ -1,3 +1,4 @@
+let editingId = null;
 const API_URL = "http://127.0.0.1:8000/api/profiles";
 
 const fnameInput = document.getElementById("fname");
@@ -36,17 +37,10 @@ function renderProfiles(profiles) {
             <td>${profile.lname}</td>
             <td>${profile.email}</td>
             <td>
-                <button class="delete-btn" data-id="${profile.id}" style="
-                    background: #dc3545;
-                    color: #fff;
-                    border: none;
-                    border-radius: 4px;
-                    padding: 6px 16px;
-                    cursor: pointer;
-                    font-weight: bold;
-                    font-size: 15px;
-                    transition: background 0.2s;
-                ">Delete</button>
+                <button class="edit-btn" data-id="${profile.id}" data-fname="${profile.fname}" data-lname="${profile.lname}" data-email="${profile.email}" style="background: #ffc107; color: #212529; border: none; border-radius: 4px; padding: 6px 16px; cursor: pointer; font-weight: bold; font-size: 15px; margin-right: 6px; transition: background 0.2s;">Edit</button>
+            </td>
+            <td>
+                <button class="delete-btn" data-id="${profile.id}" style="background: #dc3545; color: #fff; border: none; border-radius: 4px; padding: 6px 16px; cursor: pointer; font-weight: bold; font-size: 15px; transition: background 0.2s;">Delete</button>
             </td>
         `;
         tableBody.appendChild(tr);
@@ -71,22 +65,45 @@ form.onsubmit = async (e) => {
     if (!fname || !lname || !email) return;
     submitBtn.disabled = true;
     try {
-        const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ fname, lname, email })
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            let msg = data.message || "Error saving profile";
-            if (data.errors) {
-                msg += ': ' + Object.values(data.errors).flat().join(' ');
+        let res, data;
+        if (editingId) {
+            // Update existing profile
+            res = await fetch(`${API_URL}/${editingId}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify({ fname, lname, email })
+            });
+            data = await res.json();
+            if (!res.ok) {
+                let msg = data.message || "Error updating profile";
+                if (data.errors) {
+                    msg += ': ' + Object.values(data.errors).flat().join(' ');
+                }
+                showMessage('❌ ' + msg);
+                return;
             }
-            showMessage('❌ ' + msg);
-            return;
+            showMessage("✅ Profile updated!", true);
+        } else {
+            // Create new profile
+            res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify({ fname, lname, email })
+            });
+            data = await res.json();
+            if (!res.ok) {
+                let msg = data.message || "Error saving profile";
+                if (data.errors) {
+                    msg += ': ' + Object.values(data.errors).flat().join(' ');
+                }
+                showMessage('❌ ' + msg);
+                return;
+            }
+            showMessage("✅ Profile added!", true);
         }
-        showMessage("✅ Profile added!", true);
         clearForm();
+        editingId = null;
+        submitBtn.textContent = "Submit";
         await fetchProfiles();
     } catch (err) {
         showMessage("❌ Error saving profile: " + err.message);
@@ -95,7 +112,18 @@ form.onsubmit = async (e) => {
     }
 };
 
+
 tableBody.addEventListener("click", async function (e) {
+    // Handle Edit
+    if (e.target.classList.contains("edit-btn")) {
+        editingId = e.target.getAttribute("data-id");
+        fnameInput.value = e.target.getAttribute("data-fname");
+        lnameInput.value = e.target.getAttribute("data-lname");
+        emailInput.value = e.target.getAttribute("data-email");
+        submitBtn.textContent = "Update";
+        return;
+    }
+    // Handle Delete
     if (e.target.classList.contains("delete-btn")) {
         const id = e.target.getAttribute("data-id");
         if (!confirm("Delete this profile?")) return;
